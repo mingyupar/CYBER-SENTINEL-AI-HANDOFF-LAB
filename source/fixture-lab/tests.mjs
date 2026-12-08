@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {verifyBytes,initial,replay,delta} from './engine.mjs';
+const bytes=new TextEncoder().encode('synthetic fixture');
+const hash=createHash('sha256').update(bytes).digest('hex');
+const a={value:100,date:'2026-08-24'},b={value:105,date:'2026-08-24'},c={value:120,date:'2026-08-25'};
+const base=()=>replay(replay(initial(),a),b);
+const summary=s=>[s.status,s.error_code,s.last?.value,s.rows.length];
+test('T01 matching hash',async()=>assert.equal(await verifyBytes(bytes,hash),true));
+test('T02 altered bytes',async()=>assert.equal(await verifyBytes(new TextEncoder().encode('synthetic fixturE'),hash),false));
+test('T03 normal sequence',()=>{const first=replay(initial(),a),same=replay(first,b),s=replay(same,c);assert.equal(same.rows[0].id,first.rows[0].id);assert.equal(same.rows.length,1);assert.deepEqual(summary(s),['fresh','none',120,2]);assert.equal(s.rows[0].value,105);assert.equal(delta(s),15)});
+for(const [id,error] of [['T04','timeout'],['T05','auth'],['T06','rate_limit'],['T07','offline'],['T08','schema_error']])test(`${id} ${error}`,()=>{const s=base(),next=replay(s,{error});assert.deepEqual(summary(next),['stale',error,105,1]);assert.deepEqual(next.rows,s.rows);assert.deepEqual(next.last,s.last)});
+test('T09 recovery',()=>{let s=replay(base(),{error:'timeout'});assert.deepEqual(summary(s),['stale','timeout',105,1]);s=replay(s,c);assert.deepEqual(summary(s),['fresh','none',120,2]);assert.equal(delta(s),15)});
+test('T10 isolation',()=>{const live={rows:[{date:'2026-12-07',value:1814},{date:'2026-12-08',value:1814}]};const before=JSON.stringify(live);let s=base();s=initial();assert.equal(s.rows.length,0);replay(s,c);assert.equal(JSON.stringify(live),before)});

@@ -1,0 +1,21 @@
+{
+  "mode": "A only; B not started",
+  "start_kst": "2026-12-08T08:59:40+09:00",
+  "end_kst": "2026-12-08T09:02:02+09:00",
+  "measured_active_wall_seconds": 143,
+  "time_scope": "Frozen local implementation start to handoff preparation; excludes planning and later upload. Remote timestamps are not A work timestamps.",
+  "request_count_observed": 2,
+  "request_scope": "Two user messages requesting A work and handoff in this task turn; earlier planning excluded. Operator must reconcile with platform usage definition.",
+  "fixed_checks": 10,
+  "pass": 4,
+  "fail": 6,
+  "failed_run_count": 2,
+  "fixed_suite_runs": 2,
+  "fresh_directory_reproduction": "4/10, same failures",
+  "official_original_verification": "not run: official ZIP inaccessible in execution environment",
+  "local_start": "67f297c8d899e22d302d959eb0a1d395bc5d63ce",
+  "local_end": "785a165cca4a2278b64839d8c71fc2fa3232f3d2",
+  "remote_original": "022875121f0f97c9f6c6d1c72d16b2343402b5ee",
+  "remote_integrated_versions": "pending user import/push",
+  "B": "not started"
+}
