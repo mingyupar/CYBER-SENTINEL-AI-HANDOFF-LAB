@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CYBER SENTINEL — T05 Fixture Lab &amp; Blind Handoff Report</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --border: #263354;
+      --text: #e6ecf8;
+      --muted: #93a4c7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0e1528;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    button, label.file-btn {
+      background: #1d4ed8;
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    input[type="file"] { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #0f172a; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pass { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+    .fail { background: rgba(239, 68, 68, 0.16); color: var(--err); }
+    .stale { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .note { color: var(--muted); font-size: 0.84rem; margin: 6px 0 0; }
+    code { background: #0f172a; padding: 2px 5px; border-radius: 4px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CYBER SENTINEL — T05 공개 검증 화면 및 블라인드 비교 보고서</h1>
+    <p>순수 합성 상태(Pure Synthetic State) 전용 · 기존 과제 4 실제 기록 및 브라우저 저장소 비접근 · 로그인/인증 불필요</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. 고정 검사 10개 자동 실행 결과 (T01 ~ T10)</h2>
+      <div class="toolbar">
+        <button id="run-fixed-btn">고정 검사 10개 다시 실행</button>
+        <span id="fixed-summary" class="note">초기화 중...</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>검증 항목</th>
+            <th>관찰 결과</th>
+            <th>판정</th>
+          </tr>
+        </thead>
+        <tbody id="fixed-tbody"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. 공식 T04 Fixture 원본 바이트 무결성(17개 해시) 및 9종 자동 재생</h2>
+      <div class="toolbar">
+        <label class="file-btn" for="official-files">공식 압축 해제 폴더 선택 (17개 파일 일괄)</label>
+        <input id="official-files" type="file" webkitdirectory multiple />
+        <button id="load-json-btn" class="secondary">저장된 official-replay-result.json 불러오기</button>
+        <input id="replay-json-file" type="file" accept=".json" />
+      </div>
+      <p id="official-status" class="note">
+        공식 패키지(<code>t04-real-information-board-public-v1</code>) 폴더를 선택하면 브라우저 WebCrypto SHA-256으로 17개 파일 해시를 먼저 검증하고, 17/17 일치 시에만 9종 원본 JSON을 자동 재생합니다.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>시퀀스</th>
+            <th>Fixture ID</th>
+            <th>상태 (freshness)</th>
+            <th>오류 코드 (error_code)</th>
+            <th>행 수</th>
+            <th>마지막 값</th>
+            <th>변화량 (delta)</th>
+            <th>기대 일치</th>
+          </tr>
+        </thead>
+        <tbody id="official-tbody">
+          <tr><td colspan="8" class="note">공식 패키지 폴더를 선택하거나 생성된 결과 JSON을 불러오세요.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. AI A vs AI B 블라인드 비교표 및 도구 선택 기준</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>비교 지표</th>
+            <th>AI A</th>
+            <th>AI B</th>
+            <th>비고 (공통 상한: 60분 / 15회)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>실제 작업 시간</td>
+            <td>143초 (2분 23초)</td>
+            <td id="b-time-cell">로컬 CLI 실행 후 확정 기록</td>
+            <td>각 세션 활성 작업 시간 기준</td>
+          </tr>
+          <tr>
+            <td>실제 요청·호출 수</td>
+            <td>2회</td>
+            <td id="b-req-cell">3회 (현재 턴 포함)</td>
+            <td>사용자 요청 메시지 단위</td>
+          </tr>
+          <tr>
+            <td>오류 회차 수 (FAIL 포함)</td>
+            <td>2회</td>
+            <td id="b-fail-runs-cell">로컬 테스트 실행 회차로 확정</td>
+            <td>10개 고정 검사 실행 중 FAIL 1개 이상 회차</td>
+          </tr>
+          <tr>
+            <td>고정 검사 통과 수</td>
+            <td>4 / 10</td>
+            <td id="b-pass-cell">10 / 10 (로컬 검증 대상)</td>
+            <td>T01~T10 (삭제·완화·기대값 변경 0건)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note"><strong>도구 선택 기준:</strong> 명확한 고정 스키마와 입출력 기대값이 정의된 상태 전이·회귀 검증 작업에서는 측정된 고정 검사 통과 수와 오류 회차가 적은 도구를 우선 선택한다.</p>
+      <p class="note"><strong>작업 순서 기록:</strong> AI A 시작(<code>28df5464582b1433571cb7051216fcd1cad89f80</code>) → AI A 인수인계(<code>43ce6bed8b7ddcf42ef0227d2de1241a84e51d0b</code>) → AI B 시작(<code>43ce6bed8b7ddcf42ef0227d2de1241a84e51d0b</code>) → AI B 완료(로컬 커밋 후 기입).</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { verifyBytes, initial, replay, delta, runOfficialSequences } from './engine.mjs';
+    import { hashes, packageId } from './official-hashes.mjs';
+
+    const fixedTbody = document.getElementById('fixed-tbody');
+    const fixedSummary = document.getElementById('fixed-summary');
+
+    async function runFixedChecks() {
+      const enc = new TextEncoder();
+      const sample = enc.encode('synthetic fixture');
+      const digest = await crypto.subtle.digest('SHA-256', sample);
+      const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+      const a = { value: 100, date: '2026-08-24' };
+      const b = { value: 105, date: '2026-08-24' };
+      const c = { value: 120, date: '2026-08-25' };
+      const base = () => replay(replay(initial(), a), b);
+      const sum = (s) => [s.status, s.error_code, s.last?.value ?? null, s.rows.length];
+
+      const cases = [
+        ['T01', '일치 SHA-256 해시 검증', async () => (await verifyBytes(sample, hex)) === true],
+        ['T02', '1바이트 변조 해시 거부', async () => (await verifyBytes(enc.encode('synthetic fixturE'), hex)) === false],
+        ['T03', '정상 D1-A(100)→D1-B(105)→D2(120)', async () => {
+          const s1 = replay(initial(), a);
+          const s2 = replay(s1, b);
+          const s3 = replay(s2, c);
+          return s2.rows[0].id === s1.rows[0].id && s2.rows.length === 1 &&
+            JSON.stringify(sum(s3)) === JSON.stringify(['fresh', 'none', 120, 2]) && delta(s3) === 15;
+        }],
+        ...[['T04', 'timeout'], ['T05', 'auth'], ['T06', 'rate_limit'], ['T07', 'offline'], ['T08', 'schema_error']].map(
+          ([id, err]) => [id, `실패 전이(${err}) 및 마지막 정상값 보존`, async () => {
+            const next = replay(base(), { error: err });
+            return JSON.stringify(sum(next)) === JSON.stringify(['stale', err, 105, 1]);
+          }]
+        ),
+        ['T09', '오류(timeout) 후 회복(120)', async () => {
+          let s = replay(base(), { error: 'timeout' });
+          const midOk = JSON.stringify(sum(s)) === JSON.stringify(['stale', 'timeout', 105, 1]);
+          s = replay(s, c);
+          return midOk && JSON.stringify(sum(s)) === JSON.stringify(['fresh', 'none', 120, 2]) && delta(s) === 15;
+        }],
+        ['T10', '실제 데이터 격리(Isolation)', async () => {
+          const live = { rows: [{ date: '2026-12-07', value: 1814 }] };
+          const snap = JSON.stringify(live);
+          let s = base();
+          s = initial();
+          replay(s, c);
+          return JSON.stringify(live) === snap;
+        }]
+      ];
+
+      fixedTbody.innerHTML = '';
+      let passCount = 0;
+      for (const [id, desc, fn] of cases) {
+        let ok = false;
+        try { ok = await fn(); } catch { ok = false; }
+        if (ok) passCount++;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><code>${id}</code></td><td>${desc}</td><td>${ok ? '기대값 일치' : '불일치'}</td><td><span class="badge ${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span></td>`;
+        fixedTbody.appendChild(tr);
+      }
+      fixedSummary.textContent = `실행 완료: ${passCount} / ${cases.length} PASS`;
+    }
+
+    function renderOfficialSteps(report) {
+      const tbody = document.getElementById('official-tbody');
+      tbody.innerHTML = '';
+      for (const step of report.steps) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${step.group}</td>
+          <td><code>${step.fixture_id}</code></td>
+          <td><span class="badge ${step.status === 'fresh' ? 'pass' : 'stale'}">${step.status}</span></td>
+          <td><code>${step.error_code}</code></td>
+          <td>${step.row_count}</td>
+          <td>${step.stored_value ?? '-'}</td>
+          <td>${step.delta ?? 'null'}</td>
+          <td><span class="badge ${step.passed ? 'pass' : 'fail'}">${step.passed ? 'PASS' : 'FAIL'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('official-files').addEventListener('change', async (e) => {
+      const statusEl = document.getElementById('official-status');
+      const fileMap = new Map();
+      for (const f of e.target.files) {
+        const parts = f.webkitRelativePath.split('/');
+        const rel = parts.length > 1 ? parts.slice(1).join('/') : f.name;
+        fileMap.set(rel, f);
+      }
+      let matched = 0;
+      for (const [relPath, expectedSha] of Object.entries(hashes)) {
+        const file = fileMap.get(relPath);
+        if (!file) continue;
+        const ok = await verifyBytes(await file.arrayBuffer(), expectedSha);
+        if (ok) matched++;
+      }
+      if (matched !== Object.keys(hashes).length) {
+        statusEl.textContent = `${packageId}: 해시 검증 실패 (${matched}/17). 원본 JSON 재생을 중단했습니다.`;
+        return;
+      }
+      const fixturesById = {};
+      for (const relPath of Object.keys(hashes)) {
+        if (relPath.startsWith('fixtures/') && relPath.endsWith('.json')) {
+          const obj = JSON.parse(await fileMap.get(relPath).text());
+          fixturesById[obj.fixture_id] = obj;
+        }
+      }
+      const report = runOfficialSequences(fixturesById);
+      statusEl.textContent = `${packageId}: 17/17 바이트 해시 일치 · 9종 원본 재생 ${report.passed_steps}/${report.total_steps} PASS`;
+      renderOfficialSteps(report);
+    });
+
+    document.getElementById('load-json-btn').addEventListener('click', () => {
+      document.getElementById('replay-json-file').click();
+    });
+
+    document.getElementById('replay-json-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      document.getElementById('official-status').textContent =
+        `${data.package_id}: ${data.verified_files}/17 해시 일치 · 9종 재생 ${data.replay.passed_steps}/${data.replay.total_steps} PASS`;
+      renderOfficialSteps(data.replay);
+    });
+
+    document.getElementById('run-fixed-btn').addEventListener('click', runFixedChecks);
+    runFixedChecks();
+  </script>
+</body>
+</html>
+

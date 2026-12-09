@@ -1,0 +1,12 @@
+{
+  "reported_active_minutes": 6,
+  "reported_user_requests": 3,
+  "reported_own_node_runs": 0,
+  "reported_hash_matches": 17,
+  "independent_node_pass": 10,
+  "independent_node_fail": 0,
+  "official_replay": "not verified",
+  "end_commit": null,
+  "exact_start_end": "not available",
+  "note": "B reported figures; independent tests performed separately, not B own execution"
+}
